@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../widgets/contact_list_view.dart';
 import '../widgets/favorite_list_view.dart';
 
+
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
