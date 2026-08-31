@@ -14,6 +14,7 @@ class _AddContactPageState extends State<AddContactPage> {
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _phoneController = TextEditingController();
+  bool _isFavorite = false;
 
   @override
   void dispose() {
@@ -30,6 +31,7 @@ class _AddContactPageState extends State<AddContactPage> {
           name: _nameController.text.trim(),
           email: _emailController.text.trim(),
           phone: _phoneController.text.trim(),
+          isFavorite: _isFavorite,
         ),
       );
       Navigator.pop(context);
@@ -40,7 +42,7 @@ class _AddContactPageState extends State<AddContactPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Tambah Kontak')),
-      body: Padding(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Form(
           key: _formKey,
@@ -87,7 +89,17 @@ class _AddContactPageState extends State<AddContactPage> {
                     ? 'Nomor HP wajib diisi'
                     : null,
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 12),
+              CheckboxListTile(
+                title: const Text('Jadikan Favorit'),
+                value: _isFavorite,
+                onChanged: (val) {
+                  setState(() {
+                    _isFavorite = val ?? false;
+                  });
+                },
+              ),
+              const SizedBox(height: 16),
               ElevatedButton(
                 onPressed: _saveContact,
                 child: const Padding(
