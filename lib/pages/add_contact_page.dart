@@ -14,12 +14,15 @@ class _AddContactPageState extends State<AddContactPage> {
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _phoneController = TextEditingController();
+  final _categoryController = TextEditingController();
+  bool _isFavorite = false;
 
   @override
   void dispose() {
     _nameController.dispose();
     _emailController.dispose();
     _phoneController.dispose();
+    _categoryController.dispose();
     super.dispose();
   }
 
@@ -30,6 +33,10 @@ class _AddContactPageState extends State<AddContactPage> {
           name: _nameController.text.trim(),
           email: _emailController.text.trim(),
           phone: _phoneController.text.trim(),
+          category: _categoryController.text.trim().isEmpty
+              ? null
+              : _categoryController.text.trim(),
+          isFavorite: _isFavorite,
         ),
       );
       Navigator.pop(context);
@@ -40,7 +47,7 @@ class _AddContactPageState extends State<AddContactPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Tambah Kontak')),
-      body: Padding(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Form(
           key: _formKey,
@@ -83,11 +90,38 @@ class _AddContactPageState extends State<AddContactPage> {
                   labelText: 'No. Handphone',
                   border: OutlineInputBorder(),
                 ),
-                validator: (value) => (value == null || value.trim().isEmpty)
-                    ? 'Nomor HP wajib diisi'
-                    : null,
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Nomor HP wajib diisi';
+                  }
+                  if (!RegExp(r'^[0-9]+$').hasMatch(value.trim())) {
+                    return 'Nomor HP hanya boleh berisi angka';
+                  }
+                  if (value.trim().length < 10) {
+                    return 'Nomor HP minimal 10 digit';
+                  }
+                  return null;
+                },
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _categoryController,
+                decoration: const InputDecoration(
+                  labelText: 'Kategori (Opsional, misal: Teman/Kerja)',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 12),
+              CheckboxListTile(
+                title: const Text('Jadikan Favorit'),
+                value: _isFavorite,
+                onChanged: (val) {
+                  setState(() {
+                    _isFavorite = val ?? false;
+                  });
+                },
+              ),
+              const SizedBox(height: 16),
               ElevatedButton(
                 onPressed: _saveContact,
                 child: const Padding(
